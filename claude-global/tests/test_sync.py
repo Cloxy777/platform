@@ -26,6 +26,10 @@ def test_fresh_repo_gets_everything(tmp_path):
     settings = json.loads((tmp_path / ".claude/settings.json").read_text(encoding="utf-8"))
     cmd = settings["hooks"]["PreToolUse"][0]["hooks"][0]["command"]
     assert ".claude/hooks/platform-guard.py" in cmd
+    zone_entry = settings["hooks"]["PreToolUse"][1]
+    assert zone_entry["matcher"] == "Bash"
+    assert ".claude/hooks/platform-zone-guard.py" in zone_entry["hooks"][0]["command"]
+    assert (tmp_path / ".claude/hooks/platform-zone-guard.py").read_text(encoding="utf-8").startswith("# GENERATED")
 
 
 def test_idempotent_and_check_clean(tmp_path):
@@ -64,7 +68,7 @@ def test_consumer_content_preserved(tmp_path):
     s = json.loads((tmp_path / ".claude/settings.json").read_text(encoding="utf-8"))
     assert s["permissions"] == {"deny": ["x"]}
     pre = s["hooks"]["PreToolUse"]
-    assert own in pre and sum(sync._is_managed(e) for e in pre) == 1
+    assert own in pre and sum(sync._is_managed(e) for e in pre) == 2
     assert s["hooks"]["Stop"] == [own]
 
 

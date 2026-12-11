@@ -1,0 +1,25 @@
+# Template for .claude/merge-zones.yml. Copy into a repo, trim, owner reviews.
+# Spec: docs/merge-zones.md. Lint it:
+#   python .claude/hooks/platform-zone-guard.py --check .claude/merge-zones.yml
+# Anything not listed stays PR + owner yes. Missing or invalid file = same.
+version: 1
+default: pr-owner-approval          # only value allowed
+
+zones:
+  - name: daily-stats               # unique, [A-Za-z0-9_.-]
+    paths: ["stats/**"]             # globs; a folder name also covers its files
+    mode: auto-merge-pr             # direct-push | auto-merge-pr | pr-owner-approval
+    requires: [only-these-paths]    # optional: PR must touch ONLY paths in this zone
+    branch: claude/daily-stats-*    # optional: head branch (PR) / pushed ref (push)
+    # actors: [scheduled-task:my-job]   # optional: needs CLAUDE_ZONE_ACTOR set to a listed id
+
+  - name: notes
+    paths: ["notes/*.md"]           # * stays inside one folder, ** crosses folders
+    mode: direct-push               # commit + push to main, no PR (no CI, no audit trail)
+
+never:                              # always PR + owner yes, beats every zone, case-insensitive
+  - "secrets/**"
+  - ".claude/**"
+  - ".github/**"
+  - "**/*.env*"
+# Implicit never (cannot be removed): .claude/merge-zones.*, .claude/settings*.json, .claude/hooks/**
