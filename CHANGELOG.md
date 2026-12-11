@@ -8,6 +8,8 @@ dated heading named after the tag.
 
 ## Unreleased
 
+- Add merge zones: `claude-global/hooks/platform-zone-guard.py` (resolver + PreToolUse guard for `git push` to main and `gh pr merge --squash`), `merge-zones.example.yml`, rewritten `github-workflow` rule, second hook entry in `settings.fragment.json`. A synced repo asks the owner before any `gh pr merge --squash` that no zone covers. Spec: docs/merge-zones.md.
+
 ## v0.4.0 - 2026-11-27 (stream `v*`)
 
 - Add `routines/routine_drift.py`: snapshot live Routine definitions into git and report drift (fields and prompt hash, never prompt text).

@@ -126,3 +126,14 @@ from it, so the same code runs privacy `minimal` (health) and normal domains. Ea
 repo's CI lints its own `status.json`. Staleness shows as `status age days` and a
 `status: stale` line.
 
+## D16 - Per-repo merge zones, enforced by a hook (2026-12-11)
+
+The global rule (PR for everything, merge on the owner's yes) is right for most files
+and wrong for job output such as career-hub `stats/`, whose PRs the auto-mode
+classifier blocks. Each repo may declare zones in `.claude/merge-zones.yml`
+(docs/merge-zones.md). Choices: the zone file is read from `origin/main`, never from the
+change itself; a missing or invalid file means the global rule; `never` and an implicit
+never for the zone file and the guard files beat every zone; non-zone merges **ask**
+(owner yes still works) while non-zone pushes to main **deny**; the file is a small
+YAML subset parsed by stdlib code because platform stays dependency-free. Consumers get
+the guard via `sync.py` at the next tag; zones only exist where the owner commits a file.

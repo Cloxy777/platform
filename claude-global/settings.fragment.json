@@ -9,6 +9,15 @@
             "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/platform-guard.py\" || python \"$CLAUDE_PROJECT_DIR/.claude/hooks/platform-guard.py\""
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$CLAUDE_PROJECT_DIR/.claude/hooks/platform-zone-guard.py\" || python \"$CLAUDE_PROJECT_DIR/.claude/hooks/platform-zone-guard.py\""
+          }
+        ]
       }
     ]
   }

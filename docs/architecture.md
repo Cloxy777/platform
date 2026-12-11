@@ -142,8 +142,17 @@ Single source of the global Claude layer (design.md section 3, decisions D13):
   (MCP tool names like `create_order_instruction`, `cancel_order`; read tools are
   untouched), secret-printing shell commands, and risky `gh`/`git` commands
   (repo delete, visibility change, auto/admin merge, force-push, `--no-verify`).
-  Plain `gh pr merge --squash` stays allowed: Routine 2 merges its own PRs, and
-  the owner's yes for merges is a rule, not a hook.
+  Plain `gh pr merge --squash` stays allowed here; merges are gated by the zone
+  guard below, in repos synced to a tag that has it.
+- `hooks/platform-zone-guard.py`: PreToolUse (Bash) merge-zone guard. Reads
+  `.claude/merge-zones.yml` from `origin/main`; allows `git push origin main` or
+  `gh pr merge <n> --squash` only when every changed path is inside a zone with a
+  matching mode, otherwise denies the push and asks for the merge (fail closed).
+  Spec: docs/merge-zones.md, how-to: docs/merge-zones-howto.md, template:
+  `merge-zones.example.yml`, per-repo proposals: docs/merge-zones-proposals.md.
+  Syncing a repo to a tag with it changes plain `gh pr merge --squash` into an owner
+  prompt, so land the repo's zone file first (Routine 2 in investment-framework
+  merges its own PR).
 - `settings.fragment.json`: the hook wiring.
 - `sync.py <repo> --tag <tag> [--check]`: writes `.claude/rules/platform-*.md`,
   `.claude/hooks/platform-guard.py`, merges the hook entry into
