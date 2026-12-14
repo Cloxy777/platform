@@ -33,7 +33,7 @@ what the session itself can do. See decisions D17.
 1. Claude Code starts the launcher with the session's project directory as cwd (verified).
 2. Project key = folder name of the **main** repository (`git rev-parse --git-common-dir`),
    so subfolders and worktrees resolve to their repo. Not in a git repo: zero access.
-3. Lookup is case-insensitive. No entry or no grants: `TELEGRAM_EXPOSED_TOOLS=none`,
+3. Lookup is case-insensitive. No entry or no grants: `TELEGRAM_EXPOSED_TOOLS=none+list_accounts` (bare `none` is rejected by the server; `list_accounts` returns account labels only and touches no chat),
    `TELEGRAM_ALLOWED_CHAT_IDS=0`.
 4. Grants: tools `none+<READ_CHAT_TOOLS>` and `TELEGRAM_ALLOWED_CHAT_IDS=<chat>[:topic],...`.
 5. Any error (missing, unreadable, invalid policy, missing credentials, unknown key, bad
@@ -97,6 +97,24 @@ Routine, claude.ai connector, log, chat or command line.
 Generate a new session string with `telegram-mcp`'s `session_string_generator.py`, set the
 user variable, restart sessions, then revoke the old session in Telegram: Settings,
 Devices. If the string may have leaked, revoke first.
+
+## Acceptance record (2026-12-14)
+
+Run with a small MCP client against the real launcher and session (temp policy files in a
+scratch folder, no test grants in the private policy; chat contents never printed):
+
+- a. project without policy entry: server exposes exactly 1 tool (`list_accounts`); `list_chats`,
+  `get_history`, `send_message` -> Unknown tool.
+- b. one-chat grant (Saved Messages) in a throwaway repo: 13 read tools, no write-class;
+  `get_history`/`get_messages` on that chat OK; `get_history`, `get_messages`, `search_messages` on
+  another chat refused (restricted by TELEGRAM_ALLOWED_CHAT_IDS); `send_message` unknown tool.
+- c. forum-topic grant (`chat:topic`): `get_messages` with that topic OK; another topic refused;
+  calls without a topic return only messages whose topic is the granted one.
+- d. corrupt or missing policy: launcher exits 1, stdout empty, server not started (also unit-tested).
+- e. two projects at once: not run on the real session by the owner's decision.
+
+Finding: telegram-mcp rejects a bare `TELEGRAM_EXPOSED_TOOLS=none`, so zero access is
+`none+list_accounts` plus allowlist `0`.
 
 ## Several projects at once
 

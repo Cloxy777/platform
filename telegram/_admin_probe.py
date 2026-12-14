@@ -44,13 +44,15 @@ async def run(args):
                     "title": title,
                     "username": getattr(e, "username", None),
                     "forum": bool(getattr(e, "forum", False)),
-                }, ensure_ascii=False))
+                    "self": bool(getattr(e, "is_self", False)),
+                }))
         elif args[0] == "topics":
-            from telethon.tl.functions.channels import GetForumTopicsRequest
+            from telethon.tl.functions.messages import GetForumTopicsRequest
+            await client.get_dialogs()  # fill the entity cache
             ent = await client.get_entity(int(args[1]))
-            res = await client(GetForumTopicsRequest(channel=ent, offset_date=0, offset_id=0, offset_topic=0, limit=100))
+            res = await client(GetForumTopicsRequest(peer=ent, offset_date=None, offset_id=0, offset_topic=0, limit=100))
             for t in res.topics:
-                print(json.dumps({"topic": t.id, "title": getattr(t, "title", "")}, ensure_ascii=False))
+                print(json.dumps({"topic": t.id, "title": getattr(t, "title", "")}))
         else:
             return 2
     finally:

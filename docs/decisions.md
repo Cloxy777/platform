@@ -145,7 +145,7 @@ authority, unlike the bots (life-gateway, invest-bot, carry), which only reach c
 joined. Decisions: (1) one user-scope registration that points at a platform launcher,
 not per-repo `.mcp.json`, so the gate is not editable from the project it gates;
 (2) default zero access, enforced per process through the server's own environment
-(`TELEGRAM_EXPOSED_TOOLS=none`, `TELEGRAM_ALLOWED_CHAT_IDS=0`; blank would mean
+(`TELEGRAM_EXPOSED_TOOLS=none+list_accounts`, `TELEGRAM_ALLOWED_CHAT_IDS=0`; blank would mean
 unrestricted); (3) every error fails closed by not starting the server; (4) the policy file
 holds chat ids, so it lives privately beside `INTEGRATION-REGISTRY.md` and this repo keeps
 only schema, launcher, validator, docs and a fake-id example; (5) read-only chat-scoped

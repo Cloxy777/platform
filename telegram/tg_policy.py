@@ -68,7 +68,7 @@ def self_tests():
     good = {"version": 1, "projects": {"p": {"grants": [{"chat": -100123, "label": "x"}]}}}
     v = pol.validate(good)
     z = pol.effective(v, None)
-    res.append(("no project -> zero", z == {"TELEGRAM_EXPOSED_TOOLS": "none", "TELEGRAM_ALLOWED_CHAT_IDS": "0"}))
+    res.append(("no project -> zero", z == {"TELEGRAM_EXPOSED_TOOLS": pol.ZERO_TOOLS, "TELEGRAM_ALLOWED_CHAT_IDS": "0"}))
     z = pol.effective(v, "other")
     res.append(("unknown project -> zero", z["TELEGRAM_ALLOWED_CHAT_IDS"] == "0"))
     res.append(("zero allowlist never blank", all(pol.effective(v, x)["TELEGRAM_ALLOWED_CHAT_IDS"].strip() for x in (None, "other", "p"))))
@@ -95,7 +95,7 @@ def self_tests():
         base = {k: "x" for k in launch.KEEP}
         base.update({"TELEGRAM_EXPOSED_TOOLS": "all", "TELEGRAM_ALLOWED_CHAT_IDS": "", "TELEGRAM_MCP_HTTP_TOKEN": "t"})
         env, _, _ = launch.plan(f, td, base)  # td is not a git repo -> zero
-        res.append(("inherited env cannot widen", env["TELEGRAM_EXPOSED_TOOLS"] == "none"
+        res.append(("inherited env cannot widen", env["TELEGRAM_EXPOSED_TOOLS"] == pol.ZERO_TOOLS
                     and env["TELEGRAM_ALLOWED_CHAT_IDS"] == "0" and "TELEGRAM_MCP_HTTP_TOKEN" not in env))
         _expect_fail("missing credentials refused", lambda: launch.plan(f, td, {}), res)
     return res
@@ -121,7 +121,7 @@ def server_tool_check(server_dir):
         elif not tools[t]:
             ok = False
             lines.append("READ tool no longer read-only in server: %s" % t)
-    for t in pol.SEND_TOOLS:
+    for t in pol.SEND_TOOLS + ("list_accounts",):
         if t not in tools:
             ok = False
             lines.append("SEND tool missing in server: %s" % t)
@@ -146,7 +146,7 @@ def cmd_doctor(args):
         e = pol.effective(policy, name)
         toks = e["TELEGRAM_EXPOSED_TOOLS"]
         ids = ",".join(mask(x) for x in e["TELEGRAM_ALLOWED_CHAT_IDS"].split(","))
-        print("%s: %d tools, chats [%s]" % (name, 0 if toks == "none" else len(toks.split("+", 1)[1].split(",")), ids))
+        print("%s: %d tools, chats [%s]" % (name, 0 if toks == pol.ZERO_TOOLS else len(toks.split("+", 1)[1].split(",")), ids))
     print("any other project: 0 tools, chats [0] (zero access)")
     flags = pol.risk_flags(policy)
     print("== flags ==")
