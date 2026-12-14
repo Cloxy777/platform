@@ -47,6 +47,12 @@
 4. Verify with `getMe`, then one test message. Old token must return 401.
 Do not print token values; do not put them in URLs or logs.
 
+## Telegram user-account MCP (local only)
+
+Grant, revoke, rotate, check: docs/telegram-user-account.md. Quick check:
+`python telegram/tg_policy.py doctor`. Session string rotation: new string via the
+generator, set the Windows user variable, revoke the old one in Telegram, Settings, Devices.
+
 ## Claude Routine environment (claude.ai)
 
 The investment Routines run in a cloud environment with a **setup script**.

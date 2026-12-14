@@ -7,6 +7,7 @@ checks this; see `scripts/check_changelog.py`). On release, move the lines to a
 dated heading named after the tag.
 
 ## Unreleased
+- Add `telegram/`: launcher, policy schema, validator and owner CLI that gate the telegram-mcp user-account server per project (default zero access). Not a tagged stream; local use only.
 
 ## v0.5.0 - 2026-12-11 (stream `v*`)
 - Add merge zones: `claude-global/hooks/platform-zone-guard.py` (resolver + PreToolUse guard for `git push` to main and `gh pr merge --squash`), `merge-zones.example.yml`, rewritten `github-workflow` rule, second hook entry in `settings.fragment.json`. A synced repo asks the owner before any `gh pr merge --squash` that no zone covers. Spec: docs/merge-zones.md.

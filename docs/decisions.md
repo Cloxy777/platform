@@ -137,3 +137,19 @@ never for the zone file and the guard files beat every zone; non-zone merges **a
 (owner yes still works) while non-zone pushes to main **deny**; the file is a small
 YAML subset parsed by stdlib code because platform stays dependency-free. Consumers get
 the guard via `sync.py` at the next tag; zones only exist where the owner commits a file.
+
+## D17 - The Telegram user account is its own trust tier; policy stays private (2026-12-14)
+
+telegram-mcp logs in as the owner's personal account, so its session string is full-account
+authority, unlike the bots (life-gateway, invest-bot, carry), which only reach chats they
+joined. Decisions: (1) one user-scope registration that points at a platform launcher,
+not per-repo `.mcp.json`, so the gate is not editable from the project it gates;
+(2) default zero access, enforced per process through the server's own environment
+(`TELEGRAM_EXPOSED_TOOLS=none`, `TELEGRAM_ALLOWED_CHAT_IDS=0`; blank would mean
+unrestricted); (3) every error fails closed by not starting the server; (4) the policy file
+holds chat ids, so it lives privately beside `INTEGRATION-REGISTRY.md` and this repo keeps
+only schema, launcher, validator, docs and a fake-id example; (5) read-only chat-scoped
+tools by default, send only by explicit per-project `extra_tools`, delete and admin never.
+Limits accepted: the gate does not stop a session that can run shell (it can read the user
+env vars); one string shared by several server processes is guarded by the server's shared
+lock but its update state is not persisted. Details: docs/telegram-user-account.md.
