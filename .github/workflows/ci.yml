@@ -30,6 +30,11 @@ jobs:
     with:
       working-directory: routines
       test-path: tests
+  telegram:
+    uses: ./.github/workflows/test-py.yml
+    with:
+      working-directory: telegram
+      test-path: tests
   scripts:
     uses: ./.github/workflows/test-py.yml
     with:
