@@ -17,7 +17,7 @@ here.
 | R3 | `telegram-kit` (JS, vendored into the booking Worker) and `platform_notify` (Py) extracted and adopted: Worker has constant-time secret check and update_id dedup; Python senders in 3 repos | platform + consumers |
 | - | Daily healthcheck Routine environment fixed (dependencies install into both interpreters) and passing | investment (claude.ai env) |
 | - | This documentation | platform/docs |
-| - | Telegram user-account MCP gated per project: launcher, private policy, doctor, zero-access default (decisions D17). Live acceptance a-c pending; no real grants | platform/telegram, docs/telegram-user-account.md |
+| - | Telegram user-account MCP gated per project: launcher, private policy, doctor, zero-access default (decisions D17). Live acceptance a-d passed 2026-12-14 (e skipped by owner); no real grants | platform/telegram, docs/telegram-user-account.md |
 
 ## Not done (priority order)
 

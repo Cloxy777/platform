@@ -25,7 +25,7 @@ def grant(chat, **kw):
 # ---- zero access default ----
 def test_no_project_is_zero():
     e = pol.effective(mk({}), None)
-    assert e == {"TELEGRAM_EXPOSED_TOOLS": "none", "TELEGRAM_ALLOWED_CHAT_IDS": "0"}
+    assert e == {"TELEGRAM_EXPOSED_TOOLS": pol.ZERO_TOOLS, "TELEGRAM_ALLOWED_CHAT_IDS": "0"}
 
 
 def test_unknown_project_is_zero():
@@ -33,12 +33,12 @@ def test_unknown_project_is_zero():
 
 
 def test_project_without_grants_is_zero():
-    assert pol.effective(mk({"a": {"grants": []}}), "a")["TELEGRAM_EXPOSED_TOOLS"] == "none"
+    assert pol.effective(mk({"a": {"grants": []}}), "a")["TELEGRAM_EXPOSED_TOOLS"] == pol.ZERO_TOOLS
 
 
 def test_extra_tools_without_grants_still_zero():
     e = pol.effective(mk({"a": {"extra_tools": ["send_message"]}}), "a")
-    assert e["TELEGRAM_EXPOSED_TOOLS"] == "none"
+    assert e["TELEGRAM_EXPOSED_TOOLS"] == pol.ZERO_TOOLS
 
 
 def test_zero_allowlist_never_blank_or_separator_only():
@@ -132,7 +132,7 @@ def test_env_cannot_widen():
                 TELEGRAM_MCP_HTTP_TOKEN="t", TELEGRAM_SESSION_STRING_WORK="x", TELEGRAM_ALLOWED_ROOTS="C:/",
                 PATH="p")
     env = launch.build_env(base, pol.effective(mk({}), None))
-    assert env["TELEGRAM_EXPOSED_TOOLS"] == "none" and env["TELEGRAM_ALLOWED_CHAT_IDS"] == "0"
+    assert env["TELEGRAM_EXPOSED_TOOLS"] == pol.ZERO_TOOLS and env["TELEGRAM_ALLOWED_CHAT_IDS"] == "0"
     for k in ("TELEGRAM_BLOCKED_CHAT_IDS", "TELEGRAM_MCP_HTTP_TOKEN", "TELEGRAM_SESSION_STRING_WORK", "TELEGRAM_ALLOWED_ROOTS"):
         assert k not in env
     assert env["PATH"] == "p" and env["TELEGRAM_SERVER_ROOTS_ONLY"] == "1" and env["TELEGRAM_SESSION_LOCK"] == "shared"
@@ -239,3 +239,10 @@ def test_doctor_corrupt_policy_reports_and_fails(tmp_path, capsys):
     (tmp_path / "p.json").write_text("{x", encoding="utf-8")
     assert run_cli(tmp_path, "doctor") == 1
     assert "launcher refuses" in capsys.readouterr().out
+
+
+def test_zero_tools_is_a_valid_allowlist_with_one_chatless_tool():
+    # telegram-mcp rejects bare "none"; zero access must be none+<tool> and the tool must touch no chat.
+    assert pol.ZERO_TOOLS.startswith("none+")
+    assert pol.ZERO_TOOLS[5:] == "list_accounts"
+    assert "list_accounts" not in pol.READ_CHAT_TOOLS

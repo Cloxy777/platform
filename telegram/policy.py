@@ -67,9 +67,11 @@ READ_CHAT_TOOLS = (
 # Delete, edit, forward, admin, media upload etc. are never exposed.
 SEND_TOOLS = ("send_message", "reply_to_message")
 
-# Zero access: no tools, and an allowlist that matches no chat. The allowlist
+# Zero access: no usable tools, and an allowlist that matches no chat. The allowlist
 # must be non-blank: unset or blank means "unrestricted" in telegram-mcp.
-ZERO_TOOLS = "none"
+# `none` alone is rejected by telegram-mcp ("requires a +tool allowlist"), so zero
+# access exposes a single tool that touches no chat (account labels only).
+ZERO_TOOLS = "none+list_accounts"
 ZERO_CHATS = "0"
 
 _PROJECT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
