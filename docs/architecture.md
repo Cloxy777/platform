@@ -137,7 +137,7 @@ Exit codes: 0 sent or skipped (unset secrets), 1 Telegram failure, 2 usage.
 ### 3.4 `claude-global` (not tagged yet; first use is the carry pilot)
 
 Single source of the global Claude layer (design.md section 3, decisions D13):
-- `rules/*.md`: github-workflow, secrets, no-broker-orders, cite-sources.
+- `rules/*.md`: github-workflow, secrets, no-broker-orders, cite-sources, short-replies.
 - `hooks/platform-guard.py`: PreToolUse guard that denies broker order tools
   (MCP tool names like `create_order_instruction`, `cancel_order`; read tools are
   untouched), secret-printing shell commands, and risky `gh`/`git` commands
