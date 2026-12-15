@@ -7,6 +7,7 @@ checks this; see `scripts/check_changelog.py`). On release, move the lines to a
 dated heading named after the tag.
 
 ## Unreleased
+- Add global rule `claude-global/rules/short-replies.md`: keep chat replies short. Synced into consumers as `platform-short-replies.md`.
 - Add `telegram/`: launcher, policy schema, validator and owner CLI that gate the telegram-mcp user-account server per project (default zero access). Not a tagged stream; local use only.
 
 ## v0.5.0 - 2026-12-11 (stream `v*`)
